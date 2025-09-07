@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registro de Temperaturas Diarias</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 24px auto; }
+    h1 { margin-bottom: 6px; }
+    .note { color: #555; margin-top: 0; }
+    table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    th { background: #f3f3f3; }
+    .badge { display: inline-block; padding: 4px 8px; border-radius: 8px; background: #eef; }
+    .small { font-size: 12px; color: #777; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+  </style>
+</head>
+<body>
+  <h1>Registro de Temperaturas</h1>
+  <p class="note">Matriz 3D: <span class="code">temperaturas[ciudad][semana][día]</span></p>
+
+  <div id="resumen" class="small"></div>
+
+  <table id="tabla-promedios">
+    <thead>
+      <tr id="encabezado">
+        <th>Ciudad</th>
+        <!-- columnas de semanas se agregan por JS -->
+      </tr>
+    </thead>
+    <tbody id="cuerpo">
+      <!-- filas se agregan por JS -->
+    </tbody>
+  </table>
+
+  <script>
+    // Ejes
+    const ciudades = ["Quito", "Guayaquil", "Cuenca"];
+    const dias = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+    const SEMANAS = 2;
+
+    // Matriz 3D: temperaturas[ciudad][semana][día]
+    const temperaturas = [
+      [ // Quito
+        [12.5, 13.0, 12.8, 14.2, 15.0, 14.5, 13.8], // Semana 1
+        [13.2, 12.9, 13.1, 14.0, 15.3, 14.1, 13.6]  // Semana 2
+      ],
+      [ // Guayaquil
+        [25.1, 26.3, 27.0, 28.2, 28.6, 27.9, 26.5],
+        [26.0, 26.8, 27.5, 28.0, 29.1, 28.4, 27.2]
+      ],
+      [ // Cuenca
+        [10.8, 11.2, 11.5, 12.0, 12.3, 11.9, 11.4],
+        [11.0, 11.3, 11.7, 12.1, 12.5, 12.0, 11.6]
+      ]
+    ];
+
+    // --- Cálculo de promedios por ciudad y semana ---
+    // promedio[ciudad][semana]
+    const promedio = ciudades.map((_, c) => {
+      return Array.from({ length: SEMANAS }, (_, s) => {
+        const suma = dias.reduce((acc, _, d) => acc + temperaturas[c][s][d], 0);
+        return suma / dias.length;
+      });
+    });
+
+    // --- Render en tabla ---
+    const encabezado = document.getElementById("encabezado");
+    const cuerpo = document.getElementById("cuerpo");
+    const resumen = document.getElementById("resumen");
+
+    // Agregar columnas Semana 1..N
+    for (let s = 0; s < SEMANAS; s++) {
+      const th = document.createElement("th");
+      th.textContent = `Semana ${s + 1}`;
+      encabezado.appendChild(th);
+    }
+
+    // Agregar filas por ciudad
+    promedio.forEach((proms, idxCiudad) => {
+      const tr = document.createElement("tr");
+      const tdCiudad = document.createElement("td");
+      tdCiudad.innerHTML = `<strong>${ciudades[idxCiudad]}</strong>`;
+      tr.appendChild(tdCiudad);
+
+      proms.forEach((valor, s) => {
+        const td = document.createElement("td");
+        td.innerHTML = `<span class="badge">${valor.toFixed(1)} °C</span>`;
+        tr.appendChild(td);
+      });
+
+      cuerpo.appendChild(tr);
+    });
+
+    // Resumen superior
+    resumen.innerHTML = `
+      <strong>Ciudades:</strong> ${ciudades.length} &nbsp;|&nbsp; 
+      <strong>Semanas:</strong> ${SEMANAS} &nbsp;|&nbsp; 
+      <strong>Días por semana:</strong> ${dias.length}
+    `;
+  </script>
+</body>
+</html>
